@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Studio — Websites & Apps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c8a96e; --gold-light: #e8c98e; --gold-dim: #c8a96e44;
+    --bg: #0a0a0f; --bg2: #111118; --fg: #f0ede6;
+    --fg2: #9a9590; --fg3: #5a5550; --border: #ffffff12;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--fg); overflow-x:hidden; }
+  body.rtl { direction:rtl; }
+
+  /* ── LANG BAR ── */
+  .lang-bar {
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 40px; height:56px;
+    background:#0a0a0fcc; backdrop-filter:blur(12px);
+    border-bottom:0.5px solid var(--border);
+  }
+  .lang-logo { display:flex; align-items:center; gap:10px; }
+  .lang-logo-sub { font-size:10px; font-weight:400; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); }
+
+  /* dropdown */
+  .lang-dropdown { position:relative; }
+  .lang-trigger {
+    display:flex; align-items:center; gap:8px;
+    background:none; border:0.5px solid var(--border); cursor:pointer;
+    font-family:'DM Sans',sans-serif; font-size:11px; font-weight:500;
+    letter-spacing:0.10em; text-transform:uppercase; color:var(--fg2);
+    padding:7px 14px; border-radius:2px;
+    transition:border-color 0.2s, color 0.2s;
+  }
+  .lang-trigger:hover { border-color:var(--gold); color:var(--fg); }
+  .lang-trigger .arrow { font-size:8px; transition:transform 0.2s; }
+  .lang-dropdown.open .arrow { transform:rotate(180deg); }
+  .lang-menu {
+    position:absolute; top:calc(100% + 8px); right:0;
+    background:#16161e; border:0.5px solid var(--border);
+    border-radius:3px; min-width:160px;
+    display:none; flex-direction:column;
+    overflow:hidden; z-index:200;
+    box-shadow:0 8px 32px #00000066;
+  }
+  .lang-dropdown.open .lang-menu { display:flex; }
+  .lang-option {
+    display:flex; align-items:center; gap:10px;
+    padding:11px 16px; cursor:pointer;
+    font-size:12px; font-weight:400; color:var(--fg2);
+    transition:background 0.15s, color 0.15s;
+    border:none; background:none; width:100%; text-align:left;
+  }
+  .lang-option:hover { background:#ffffff08; color:var(--fg); }
+  .lang-option.active { color:var(--gold); }
+  .lang-flag { font-size:16px; }
+
+  /* ── HERO ── */
+  .hero { min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; padding:100px 40px 60px; position:relative; overflow:hidden; }
+  .orb { position:absolute; border-radius:50%; filter:blur(90px); pointer-events:none; }
+  .orb1 { width:500px; height:500px; background:#c8a96e22; top:-100px; right:-100px; }
+  .orb2 { width:350px; height:350px; background:#2a4c8a18; bottom:0; left:-80px; }
+  .hero-eyebrow { font-size:11px; font-weight:500; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:24px; opacity:0; animation:fadeUp 0.8s 0.1s forwards; }
+  .hero-title { font-family:'Playfair Display',serif; font-size:clamp(44px,7vw,80px); font-weight:900; line-height:1.0; letter-spacing:-0.02em; max-width:700px; opacity:0; animation:fadeUp 0.8s 0.25s forwards; }
+  .hero-title em { font-style:italic; color:var(--gold); }
+  .hero-sub { font-size:16px; font-weight:300; color:var(--fg2); line-height:1.7; max-width:480px; margin-top:24px; opacity:0; animation:fadeUp 0.8s 0.4s forwards; }
+  .hero-cta { margin-top:44px; opacity:0; animation:fadeUp 0.8s 0.55s forwards; }
+  .btn-whatsapp { display:inline-flex; align-items:center; gap:12px; background:var(--gold); color:var(--bg); font-family:'DM Sans',sans-serif; font-size:12px; font-weight:500; letter-spacing:0.14em; text-transform:uppercase; text-decoration:none; padding:16px 32px; border-radius:2px; transition:background 0.2s,transform 0.15s; }
+  .btn-whatsapp:hover { background:var(--gold-light); transform:translateY(-1px); }
+  .btn-whatsapp svg { width:18px; height:18px; flex-shrink:0; }
+  .hero-scroll { position:absolute; bottom:36px; left:40px; font-size:11px; font-weight:400; letter-spacing:0.16em; text-transform:uppercase; color:var(--fg3); display:flex; align-items:center; gap:10px; opacity:0; animation:fadeUp 0.8s 0.8s forwards; }
+  .hero-scroll::before { content:''; display:block; width:30px; height:0.5px; background:var(--fg3); }
+  .section-divider { width:100%; height:0.5px; background:var(--border); }
+
+  /* ── SERVICES ── */
+  .services { padding:100px 40px; }
+  .section-label { font-size:11px; font-weight:500; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:48px; }
+  .services-grid { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border); border:0.5px solid var(--border); }
+  .service-card { background:var(--bg); padding:44px 40px; position:relative; overflow:hidden; transition:background 0.3s; }
+  .service-card:hover { background:#ffffff04; }
+  .service-card::before { content:''; position:absolute; top:0; left:0; width:2px; height:100%; background:var(--gold); opacity:0; transition:opacity 0.3s; }
+  .service-card:hover::before { opacity:1; }
+  .card-num { font-size:10px; font-weight:500; letter-spacing:0.16em; text-transform:uppercase; color:var(--fg3); margin-bottom:20px; }
+  .card-title { font-family:'Playfair Display',serif; font-size:28px; font-weight:700; color:var(--fg); margin-bottom:14px; line-height:1.1; }
+  .card-desc { font-size:13px; font-weight:300; color:var(--fg2); line-height:1.8; margin-bottom:36px; }
+  .card-price { display:flex; align-items:flex-end; gap:8px; margin-bottom:8px; }
+  .price-from { font-size:11px; font-weight:400; color:var(--fg3); letter-spacing:0.08em; text-transform:uppercase; padding-bottom:4px; }
+  .price-num { font-family:'Playfair Display',serif; font-size:36px; font-weight:700; color:var(--fg); line-height:1; }
+  .price-currency { font-size:11px; font-weight:500; color:var(--gold); letter-spacing:0.1em; padding-bottom:4px; }
+  .card-delay { font-size:12px; font-weight:400; color:var(--gold); letter-spacing:0.04em; display:flex; align-items:center; gap:8px; margin-bottom:32px; }
+  .card-delay::before { content:''; width:20px; height:0.5px; background:var(--gold); }
+  .card-features { list-style:none; border-top:0.5px solid var(--border); padding-top:24px; display:flex; flex-direction:column; gap:10px; }
+  .feat { font-size:12px; font-weight:300; color:var(--fg3); display:flex; align-items:center; gap:10px; }
+  .feat::before { content:''; width:16px; height:0.5px; background:var(--gold-dim); flex-shrink:0; }
+
+  /* ── WHY ── */
+  .why { padding:100px 40px; background:var(--bg2); border-top:0.5px solid var(--border); border-bottom:0.5px solid var(--border); }
+  .why-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:40px; margin-top:48px; }
+  .why-num { font-family:'Playfair Display',serif; font-size:40px; font-weight:900; color:var(--gold); opacity:0.3; line-height:1; margin-bottom:12px; }
+  .why-title { font-size:15px; font-weight:500; color:var(--fg); margin-bottom:8px; }
+  .why-text { font-size:13px; font-weight:300; color:var(--fg2); line-height:1.8; }
+
+  /* ── PORTFOLIO ── */
+  .portfolio { padding:100px 40px; }
+  .portfolio-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); border:0.5px solid var(--border); margin-top:48px; }
+  .portfolio-card { background:var(--bg); position:relative; overflow:hidden; aspect-ratio:4/3; cursor:pointer; }
+  .portfolio-card:hover .portfolio-overlay { opacity:1; }
+  .portfolio-card:hover .portfolio-img { transform:scale(1.04); }
+  .portfolio-img { width:100%; height:100%; object-fit:cover; transition:transform 0.4s ease; display:block; background:var(--bg2); }
+  .portfolio-img-placeholder { width:100%; height:100%; background:linear-gradient(135deg,#111118 0%,#1a1a24 50%,#111118 100%); display:flex; flex-direction:column; justify-content:center; align-items:center; gap:12px; }
+  .placeholder-icon { font-size:32px; opacity:0.3; }
+  .placeholder-label { font-size:10px; font-weight:500; letter-spacing:0.14em; text-transform:uppercase; color:var(--fg3); }
+  .portfolio-overlay { position:absolute; inset:0; background:linear-gradient(to top,#0a0a0fee 0%,#0a0a0f88 50%,transparent 100%); opacity:0; transition:opacity 0.3s; display:flex; flex-direction:column; justify-content:flex-end; padding:24px; }
+  .portfolio-tag { font-size:10px; font-weight:500; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold); margin-bottom:6px; }
+  .portfolio-name { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; color:var(--fg); margin-bottom:8px; }
+  .portfolio-desc { font-size:12px; font-weight:300; color:var(--fg2); line-height:1.5; }
+  .portfolio-link { display:inline-flex; align-items:center; gap:6px; margin-top:12px; font-size:11px; font-weight:500; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold); text-decoration:none; }
+  .portfolio-note { text-align:center; margin-top:32px; font-size:12px; font-weight:300; color:var(--fg3); font-style:italic; }
+
+  /* ── TESTIMONIALS ── */
+  .testimonials { padding:100px 40px; background:var(--bg2); border-top:0.5px solid var(--border); }
+  .testi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); border:0.5px solid var(--border); margin-top:48px; }
+  .testi-card { background:var(--bg); padding:36px 32px; display:flex; flex-direction:column; gap:20px; }
+  .testi-stars { display:flex; gap:4px; }
+  .star { width:12px; height:12px; }
+  .testi-quote { font-family:'Playfair Display',serif; font-size:15px; font-style:italic; color:var(--fg); line-height:1.7; flex:1; }
+  .testi-author { border-top:0.5px solid var(--border); padding-top:16px; }
+  .testi-name { font-size:12px; font-weight:500; color:var(--fg2); margin-bottom:3px; }
+  .testi-role { font-size:11px; font-weight:300; color:var(--fg3); letter-spacing:0.06em; }
+
+  /* ── CONTACT ── */
+  .contact { padding:100px 40px; display:flex; flex-direction:column; align-items:center; text-align:center; position:relative; overflow:hidden; }
+  .contact-orb { position:absolute; border-radius:50%; filter:blur(100px); pointer-events:none; width:400px; height:400px; background:#c8a96e18; top:50%; left:50%; transform:translate(-50%,-50%); }
+  .contact-title { font-family:'Playfair Display',serif; font-size:clamp(32px,5vw,56px); font-weight:900; line-height:1.1; position:relative; z-index:1; margin-bottom:16px; }
+  .contact-title em { font-style:italic; color:var(--gold); }
+  .contact-sub { font-size:14px; font-weight:300; color:var(--fg2); margin-bottom:48px; position:relative; z-index:1; }
+  .contact-btn { display:inline-flex; align-items:center; gap:14px; background:var(--gold); color:var(--bg); font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500; letter-spacing:0.14em; text-transform:uppercase; text-decoration:none; padding:20px 44px; border-radius:2px; position:relative; z-index:1; transition:background 0.2s,transform 0.15s; }
+  .contact-btn:hover { background:var(--gold-light); transform:translateY(-2px); }
+  .contact-btn svg { width:20px; height:20px; }
+  .contact-email { margin-top:24px; font-size:13px; font-weight:300; color:var(--fg3); position:relative; z-index:1; }
+  .contact-email a { color:var(--fg2); text-decoration:none; }
+  .contact-email a:hover { color:var(--gold); }
+
+  /* ── FOOTER ── */
+  footer { padding:28px 40px; border-top:0.5px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+  .footer-left { font-size:11px; font-weight:300; color:var(--fg3); letter-spacing:0.06em; }
+  .footer-right { font-family:'Playfair Display',serif; font-size:12px; font-style:italic; color:var(--fg3); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  @media(max-width:680px){
+    .lang-bar{padding:0 20px;}
+    .lang-logo-sub{display:none;}
+    .hero{padding:90px 24px 60px;}
+    .services,.why,.portfolio,.testimonials,.contact{padding:72px 24px;}
+    .services-grid,.testi-grid{grid-template-columns:1fr;}
+    .portfolio-grid{grid-template-columns:1fr 1fr;}
+    .why-grid{grid-template-columns:1fr;gap:32px;}
+    footer{padding:24px;flex-direction:column;gap:8px;text-align:center;}
+    .hero-scroll{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- LANG BAR -->
+<nav class="lang-bar">
+  <div class="lang-logo">
+    <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
+      <polygon points="18,2 34,18 18,34 2,18" fill="none" stroke="#c8a96e" stroke-width="1"/>
+      <polygon points="18,8 28,18 18,28 8,18" fill="#c8a96e" opacity="0.15"/>
+      <line x1="18" y1="8" x2="18" y2="28" stroke="#c8a96e" stroke-width="0.8"/>
+      <line x1="8" y1="18" x2="28" y2="18" stroke="#c8a96e" stroke-width="0.8"/>
+      <circle cx="18" cy="18" r="3" fill="#c8a96e"/>
+      <circle cx="18" cy="2" r="1.2" fill="#c8a96e"/>
+      <circle cx="34" cy="18" r="1.2" fill="#c8a96e"/>
+      <circle cx="18" cy="34" r="1.2" fill="#c8a96e"/>
+      <circle cx="2" cy="18" r="1.2" fill="#c8a96e"/>
+    </svg>
+    <span class="lang-logo-sub">Digital Studio</span>
+  </div>
+  <div class="lang-dropdown" id="langDropdown">
+    <button class="lang-trigger" onclick="toggleDropdown()">
+      <span id="currentFlag">🇫🇷</span>
+      <span id="currentLang">FR</span>
+      <span class="arrow">▼</span>
+    </button>
+    <div class="lang-menu">
+      <button class="lang-option active" onclick="setLang('fr')"><span class="lang-flag">🇫🇷</span> Français</button>
+      <button class="lang-option" onclick="setLang('en')"><span class="lang-flag">🇬🇧</span> English</button>
+      <button class="lang-option" onclick="setLang('ar')"><span class="lang-flag">🇦🇪</span> العربية</button>
+      <button class="lang-option" onclick="setLang('nl')"><span class="lang-flag">🇧🇪</span> Nederlands</button>
+      <button class="lang-option" onclick="setLang('es')"><span class="lang-flag">🇪🇸</span> Español</button>
+      <button class="lang-option" onclick="setLang('de')"><span class="lang-flag">🇩🇪</span> Deutsch</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <p class="hero-eyebrow" data-key="eyebrow"></p>
+  <h1 class="hero-title" data-key="title"></h1>
+  <p class="hero-sub" data-key="sub"></p>
+  <div class="hero-cta">
+    <a href="https://wa.me/971581360055" target="_blank" class="btn-whatsapp">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      <span data-key="cta"></span>
+    </a>
+  </div>
+  <p class="hero-scroll" data-key="scroll"></p>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SERVICES -->
+<section class="services">
+  <p class="section-label" data-key="services-label"></p>
+  <div class="services-grid">
+    <div class="service-card">
+      <p class="card-num">01</p>
+      <h2 class="card-title" data-key="s1-title"></h2>
+      <p class="card-desc" data-key="s1-desc"></p>
+      <div class="card-price">
+        <span class="price-from" data-key="from"></span>
+        <span class="price-num" data-key="s1-price"></span>
+        <span class="price-currency" data-key="s1-currency"></span>
+      </div>
+      <p class="card-delay" data-key="s1-delay"></p>
+      <ul class="card-features">
+        <li class="feat" data-key="s1-f1"></li>
+        <li class="feat" data-key="s1-f2"></li>
+        <li class="feat" data-key="s1-f3"></li>
+        <li class="feat" data-key="s1-f4"></li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <p class="card-num">02</p>
+      <h2 class="card-title" data-key="s2-title"></h2>
+      <p class="card-desc" data-key="s2-desc"></p>
+      <div class="card-price">
+        <span class="price-from" data-key="from"></span>
+        <span class="price-num" data-key="s2-price"></span>
+        <span class="price-currency" data-key="s2-currency"></span>
+      </div>
+      <p class="card-delay" data-key="s2-delay"></p>
+      <ul class="card-features">
+        <li class="feat" data-key="s2-f1"></li>
+        <li class="feat" data-key="s2-f2"></li>
+        <li class="feat" data-key="s2-f3"></li>
+        <li class="feat" data-key="s2-f4"></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- WHY -->
+<section class="why">
+  <p class="section-label" data-key="why-label"></p>
+  <div class="why-grid">
+    <div class="why-item">
+      <p class="why-num">01</p>
+      <p class="why-title" data-key="w1-title"></p>
+      <p class="why-text" data-key="w1-text"></p>
+    </div>
+    <div class="why-item">
+      <p class="why-num">02</p>
+      <p class="why-title" data-key="w2-title"></p>
+      <p class="why-text" data-key="w2-text"></p>
+    </div>
+    <div class="why-item">
+      <p class="why-num">03</p>
+      <p class="why-title" data-key="w3-title"></p>
+      <p class="why-text" data-key="w3-text"></p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- PORTFOLIO -->
+<section class="portfolio">
+  <p class="section-label" data-key="portfolio-label"></p>
+  <div class="portfolio-grid">
+
+    <div class="portfolio-card">
+      <div class="portfolio-img-placeholder"><span class="placeholder-icon">🍽</span><span class="placeholder-label">Restaurant</span></div>
+      <div class="portfolio-overlay">
+        <p class="portfolio-tag" data-key="p-website"></p>
+        <p class="portfolio-name" data-key="p1-name"></p>
+        <p class="portfolio-desc" data-key="p1-desc"></p>
+        <a href="https://www.elegantthemes.com/layouts/food-restaurant/divi-restaurant-layout-pack/view" target="_blank" class="portfolio-link" data-key="p-view"></a>
+      </div>
+    </div>
+
+    <div class="portfolio-card">
+      <div class="portfolio-img-placeholder"><span class="placeholder-icon">⚖️</span><span class="placeholder-label">Law Firm</span></div>
+      <div class="portfolio-overlay">
+        <p class="portfolio-tag" data-key="p-website"></p>
+        <p class="portfolio-name" data-key="p2-name"></p>
+        <p class="portfolio-desc" data-key="p2-desc"></p>
+        <a href="https://www.elegantthemes.com/layouts/business/divi-law-firm-layout-pack/view" target="_blank" class="portfolio-link" data-key="p-view"></a>
+      </div>
+    </div>
+
+    <div class="portfolio-card">
+      <div class="portfolio-img-placeholder"><span class="placeholder-icon">💼</span><span class="placeholder-label">Consulting</span></div>
+      <div class="portfolio-overlay">
+        <p class="portfolio-tag" data-key="p-website"></p>
+        <p class="portfolio-name" data-key="p3-name"></p>
+        <p class="portfolio-desc" data-key="p3-desc"></p>
+        <a href="https://www.elegantthemes.com/layouts/business/divi-consulting-layout-pack/view" target="_blank" class="portfolio-link" data-key="p-view"></a>
+      </div>
+    </div>
+
+    <div class="portfolio-card">
+      <div class="portfolio-img-placeholder"><span class="placeholder-icon">🛒</span><span class="placeholder-label">E-commerce</span></div>
+      <div class="portfolio-overlay">
+        <p class="portfolio-tag" data-key="p-website"></p>
+        <p class="portfolio-name" data-key="p4-name"></p>
+        <p class="portfolio-desc" data-key="p4-desc"></p>
+        <a href="https://www.elegantthemes.com/layouts/ecommerce/divi-fashion-store-layout-pack/view" target="_blank" class="portfolio-link" data-key="p-view"></a>
+      </div>
+    </div>
+
+    <div class="portfolio-card">
+      <div class="portfolio-img-placeholder"><span class="placeholder-icon">🏋️</span><span class="placeholder-label">Fitness</span></div>
+      <div class="portfolio-overlay">
+        <p class="portfolio-tag" data-key="p-website"></p>
+        <p class="portfolio-name" data-key="p5-name"></p>
+        <p class="portfolio-desc" data-key="p5-desc"></p>
+        <a href="https://www.elegantthemes.com/layouts/health-fitness/divi-gym-layout-pack/view" target="_blank" class="portfolio-link" data-key="p-view"></a>
+      </div>
+    </div>
+
+    <div class="portfolio-card">
+      <div class="portfolio-img-placeholder"><span class="placeholder-icon">🏨</span><span class="placeholder-label">Hotel</span></div>
+      <div class="portfolio-overlay">
+        <p class="portfolio-tag" data-key="p-website"></p>
+        <p class="portfolio-name" data-key="p6-name"></p>
+        <p class="portfolio-desc" data-key="p6-desc"></p>
+        <a href="https://www.elegantthemes.com/layouts/travel-hotel/divi-hotel-layout-pack/view" target="_blank" class="portfolio-link" data-key="p-view"></a>
+      </div>
+    </div>
+
+    <div class="portfolio-card">
+      <div class="portfolio-img-placeholder"><span class="placeholder-icon">🏥</span><span class="placeholder-label">Medical</span></div>
+      <div class="portfolio-overlay">
+        <p class="portfolio-tag" data-key="p-website"></p>
+        <p class="portfolio-name" data-key="p7-name"></p>
+        <p class="portfolio-desc" data-key="p7-desc"></p>
+        <a href="https://www.elegantthemes.com/layouts/health-fitness/divi-medical-layout-pack/view" target="_blank" class="portfolio-link" data-key="p-view"></a>
+      </div>
+    </div>
+
+    <div class="portfolio-card">
+      <div class="portfolio-img-placeholder"><span class="placeholder-icon">🏠</span><span class="placeholder-label">Real Estate</span></div>
+      <div class="portfolio-overlay">
+        <p class="portfolio-tag" data-key="p-website"></p>
+        <p class="portfolio-name" data-key="p8-name"></p>
+        <p class="portfolio-desc" data-key="p8-desc"></p>
+        <a href="https://www.elegantthemes.com/layouts/real-estate/divi-real-estate-layout-pack/view" target="_blank" class="portfolio-link" data-key="p-view"></a>
+      </div>
+    </div>
+
+    <div class="portfolio-card">
+      <div class="portfolio-img-placeholder"><span class="placeholder-icon">📸</span><span class="placeholder-label">Photography</span></div>
+      <div class="portfolio-overlay">
+        <p class="portfolio-tag" data-key="p-website"></p>
+        <p class="portfolio-name" data-key="p9-name"></p>
+        <p class="portfolio-desc" data-key="p9-desc"></p>
+        <a href="https://www.elegantthemes.com/layouts/photography/divi-photography-layout-pack/view" target="_blank" class="portfolio-link" data-key="p-view"></a>
+      </div>
+    </div>
+
+  </div>
+  <p class="portfolio-note" data-key="portfolio-note"></p>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <p class="section-label" data-key="testi-label"></p>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="testi-stars">
+        <svg class="star" viewBox="0 0 12 12" fill="#c8a96e"><path d="M6 0l1.5 4.5H12L8.25 7.5 9.75 12 6 9 2.25 12l1.5-4.5L0 4.5h4.5z"/></svg>
+        <svg class="star" viewBox="0 0 12 12" fill="#c8a96e"><path d="M6 0l1.5 4.5H12L8.25 7.5 9.75 12 6 9 2.25 12l1.5-4.5L0 4.5h4.5z"/></svg>
+        <svg class="star" viewBox="0 0 12 12" fill="#c8a96e"><path d="M6 0l1.5 4.5H12L8.25 7.5 9.75 12 6 9 2.25 12l1.5-4.5L0 4.5h4.5z"/></svg>
+        <svg class="star" viewBox="0 0 12 12" fill="#c8a96e"><path d="M6 0l1.5 4.5H12L8.25 7.5 9.75 12 6 9 2.25 12l1.5-4.5L0 4.5h4.5z"/></svg>
+        <svg class="star" viewBox="0 0 12 12" fill="#c8a96e"><path d="M6 0l1.5 4.5H12L8.25 7.5 9.75 12 6 9 2.25 12l1.5-4.5L0 4.5h4.5z"/></svg>
+      </div>
+      <p class="testi-quote" data-key="t1-quote"></p>
+      <div class="testi-author"><p class="testi-name" data-key="t1-name"></p><p class="testi-role" data-key="t1-role"></p></div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">
+        <svg class="star" viewBox="0 0 12 12" fill="#c8a96e"><path d="M6 0l1.5 4.5H12L8.25 7.5 9.75 12 6 9 2.25 12l1.5-4.5L0 4.5h4.5z"/></svg>
+        <svg class="star" viewBox="0 0 12 12" fill="#c8a96e"><path d="M6 0l1.5 4.5H12L8.25 7.5 9.75 12 6 9 2.25 12l1.5-4.5L0 4.5h4.5z"/></svg>
+        <svg class="star" viewBox="0 0 12 12" fill="#c8a96e"><path d="M6 0l1.5 4.5H12L8.25 7.5 9.75 12 6 9 2.25 12l1.5-4.5L0 4.5h4.5z"/></svg>
+        <svg class="star" viewBox="0 0 12 12" fill="#c8a96e"><path d="M6 0l1.5 4.5H12L8.25 7.5 9.75 12 6 9 2.25 12l1.5-4.5L0 4.5h4.5z"/></svg>
+        <svg class="star" viewBox="0 0 12 12" fill="#c8a96e"><path d="M6 0l1.5 4.5H12L8.25 7.5 9.75 12 6 9 2.25 12l1.5-4.5L0 4.5h4.5z"/></svg>
+      </div>
+      <p class="testi-quote" data-key="t2-quote"></p>
+      <div class="testi-author"><p class="testi-name" data-key="t2-name"></p><p class="testi-role" data-key="t2-role"></p></div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">
+        <svg class="star" viewBox="0 0 12 12" fill="#c8a96e"><path d="M6 0l1.5 4.5H12L8.25 7.5 9.75 12 6 9 2.25 12l1.5-4.5L0 4.5h4.5z"/></svg>
+        <svg class="star" viewBox="0 0 12 12" fill="#c8a96e"><path d="M6 0l1.5 4.5H12L8.25 7.5 9.75 12 6 9 2.25 12l1.5-4.5L0 4.5h4.5z"/></svg>
+        <svg class="star" viewBox="0 0 12 12" fill="#c8a96e"><path d="M6 0l1.5 4.5H12L8.25 7.5 9.75 12 6 9 2.25 12l1.5-4.5L0 4.5h4.5z"/></svg>
+        <svg class="star" viewBox="0 0 12 12" fill="#c8a96e"><path d="M6 0l1.5 4.5H12L8.25 7.5 9.75 12 6 9 2.25 12l1.5-4.5L0 4.5h4.5z"/></svg>
+        <svg class="star" viewBox="0 0 12 12" fill="#c8a96e"><path d="M6 0l1.5 4.5H12L8.25 7.5 9.75 12 6 9 2.25 12l1.5-4.5L0 4.5h4.5z"/></svg>
+      </div>
+      <p class="testi-quote" data-key="t3-quote"></p>
+      <div class="testi-author"><p class="testi-name" data-key="t3-name"></p><p class="testi-role" data-key="t3-role"></p></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- CONTACT -->
+<section class="contact">
+  <div class="contact-orb"></div>
+  <h2 class="contact-title" data-key="contact-title"></h2>
+  <p class="contact-sub" data-key="contact-sub"></p>
+  <a href="https://wa.me/971581360055" target="_blank" class="contact-btn">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    <span data-key="contact-btn"></span>
+  </a>
+  <p class="contact-email"><a href="mailto:lek.younes@gmail.com">lek.younes@gmail.com</a></p>
+</section>
+
+<footer>
+  <span class="footer-left">© 2026 · Digital Studio</span>
+  <span class="footer-right" data-key="footer-tag"></span>
+</footer>
+
+<script>
+const langMeta = {
+  fr:{flag:'🇫🇷',label:'FR'},en:{flag:'🇬🇧',label:'EN'},
+  ar:{flag:'🇦🇪',label:'AR'},nl:{flag:'🇧🇪',label:'NL'},
+  es:{flag:'🇪🇸',label:'ES'},de:{flag:'🇩🇪',label:'DE'}
+};
+
+const translations = {
+  fr:{dir:'ltr',eyebrow:'Développeur Web & Mobile',title:'Donnez vie à<br>votre <em>vision</em><br>digitale.',sub:'Sites web professionnels et applications mobiles sur mesure. Design soigné, code solide, livraison rapide.',cta:'Démarrer un projet',scroll:'Découvrir','services-label':'— Services','s1-title':'Site Internet','s1-desc':'Design moderne et responsive, optimisé pour les moteurs de recherche. Une vitrine digitale qui inspire confiance et convertit vos visiteurs en clients.',from:'À partir de','s1-price':'1 000','s1-currency':'€','s1-delay':'Livraison en 15 jours','s1-f1':'Design sur mesure','s1-f2':'100% responsive','s1-f3':'Optimisation SEO','s1-f4':'Conseil hébergement & domaine','s2-title':'Application Mobile & Web','s2-desc':'Applications performantes, évolutives et intuitives développées sur mesure. iOS, Android ou Progressive Web App selon vos besoins.','s2-price':'5 000','s2-currency':'€','s2-delay':'Livraison sous 1 à 3 mois','s2-f1':'Architecture scalable','s2-f2':'iOS, Android, PWA','s2-f3':'API & intégrations tierces','s2-f4':'Accompagnement post-lancement','why-label':'— Pourquoi me choisir','w1-title':'Livraison rapide','w1-text':'Un site en 15 jours, une app en 1 à 3 mois. Des délais tenus, sans compromis sur la qualité.','w2-title':'Sur mesure','w2-text':'Chaque projet est unique. Pas de templates génériques — un design et un code pensés pour vous.','w3-title':'Suivi personnalisé','w3-text':'Un interlocuteur unique du brief à la livraison. Communication directe, réponse sous 24h.','portfolio-label':'— Mes Réalisations','p-website':'Site web','p-view':'Voir le projet →','p1-name':'Restaurant Gastronomique','p1-desc':'Site vitrine élégant pour restaurant haut de gamme','p2-name':'Cabinet Juridique','p2-desc':'Site professionnel pour cabinet d\'avocats','p3-name':'Cabinet de Conseil','p3-desc':'Présence digitale pour consultants et experts','p4-name':'Boutique Fashion','p4-desc':'E-commerce mode & lifestyle','p5-name':'Centre Fitness','p5-desc':'Site dynamique pour salle de sport','p6-name':'Hôtel de Luxe','p6-desc':'Site hôtelier avec réservation en ligne','p7-name':'Clinique Médicale','p7-desc':'Site santé rassurant et professionnel','p8-name':'Agence Immobilière','p8-desc':'Vitrine immobilière avec listings','p9-name':'Studio Photo','p9-desc':'Portfolio photographe minimaliste','portfolio-note':'Ces exemples illustrent les types de projets réalisables. Chaque projet est développé sur mesure selon vos besoins.','testi-label':'— Ils m\'ont fait confiance','t1-quote':'Résultat livré en exactement 12 jours, propre et professionnel. Mon site reflète vraiment mon activité. Je recommande sans hésiter.','t1-name':'Sophie M.','t1-role':'Consultante RH · Bruxelles','t2-quote':'Communication au top du début à la fin. L\'application correspond exactement à ce que j\'avais en tête, avec des fonctionnalités que je n\'avais même pas imaginées.','t2-name':'Karim B.','t2-role':'Fondateur startup · Paris','t3-quote':'Rapport qualité-prix imbattable. Pour le budget que j\'avais, je ne pensais pas obtenir un rendu aussi professionnel.','t3-name':'Nathalie D.','t3-role':'Artisane créatrice · Luxembourg','contact-title':'Prêt à lancer<br>votre <em>projet</em> ?','contact-sub':'Devis gratuit sous 24h. Discutons de votre idée sur WhatsApp.','contact-btn':'Écrire sur WhatsApp','footer-tag':'Artisan du web, passion du détail'},
+  en:{dir:'ltr',eyebrow:'Web & Mobile Developer',title:'Bring your<br><em>digital vision</em><br>to life.',sub:'Professional websites and custom mobile applications. Refined design, solid code, fast delivery.',cta:'Start a project',scroll:'Discover','services-label':'— Services','s1-title':'Website','s1-desc':'Modern, responsive design with SEO optimisation. A digital presence that builds trust and turns visitors into clients.',from:'Starting from','s1-price':'4,000','s1-currency':'AED','s1-delay':'Delivered within 15 days','s1-f1':'Custom design','s1-f2':'Fully responsive','s1-f3':'SEO optimisation','s1-f4':'Hosting & domain guidance','s2-title':'Mobile & Web App','s2-desc':'High-performance, scalable and intuitive custom-built applications. iOS, Android or Progressive Web App.','s2-price':'20,000','s2-currency':'AED','s2-delay':'Delivered within 1 to 3 months','s2-f1':'Scalable architecture','s2-f2':'iOS, Android, PWA','s2-f3':'API & third-party integrations','s2-f4':'Post-launch support','why-label':'— Why choose me','w1-title':'Fast delivery','w1-text':'A website in 15 days, an app in 1 to 3 months. Deadlines respected, quality guaranteed.','w2-title':'Tailor-made','w2-text':'Every project is unique. No generic templates — design and code built specifically for you.','w3-title':'Personal follow-up','w3-text':'One point of contact from brief to delivery. Direct communication, response within 24h.','portfolio-label':'— My Work','p-website':'Website','p-view':'View project →','p1-name':'Fine Dining Restaurant','p1-desc':'Elegant showcase site for upscale restaurant','p2-name':'Law Firm','p2-desc':'Professional website for legal practice','p3-name':'Consulting Agency','p3-desc':'Digital presence for consultants & experts','p4-name':'Fashion Store','p4-desc':'E-commerce for fashion & lifestyle brand','p5-name':'Fitness Center','p5-desc':'Dynamic site for gym & wellness studio','p6-name':'Luxury Hotel','p6-desc':'Hotel website with online booking','p7-name':'Medical Clinic','p7-desc':'Reassuring & professional health website','p8-name':'Real Estate Agency','p8-desc':'Property showcase with listings','p9-name':'Photography Studio','p9-desc':'Minimalist photographer portfolio','portfolio-note':'These examples showcase the types of projects I can build. Every project is developed custom to your needs.','testi-label':'— What clients say','t1-quote':'Delivered in under two weeks, clean and polished. My website truly reflects my brand. Highly recommended.','t1-name':'James T.','t1-role':'Real estate consultant · Dubai','t2-quote':'Excellent communication throughout the whole process. The app matched exactly what I had in mind — and then some.','t2-name':'Aisha R.','t2-role':'E-commerce founder · Abu Dhabi','t3-quote':'Outstanding value. I didn\'t expect such a professional result within my budget.','t3-name':'Marcus L.','t3-role':'Fitness coach · Dubai','contact-title':'Ready to launch<br>your <em>project</em>?','contact-sub':'Free quote within 24h. Let\'s discuss your idea on WhatsApp.','contact-btn':'Message on WhatsApp','footer-tag':'Crafting the web, one detail at a time'},
+  ar:{dir:'rtl',eyebrow:'مطوّر مواقع وتطبيقات',title:'أعطِ الحياة<br>لـ<em>رؤيتك</em><br>الرقمية.',sub:'مواقع إلكترونية احترافية وتطبيقات جوال مخصصة. تصميم أنيق، كود متين، تسليم سريع.',cta:'ابدأ مشروعك',scroll:'اكتشف','services-label':'— الخدمات','s1-title':'موقع إلكتروني','s1-desc':'تصميم عصري ومتجاوب، محسّن لمحركات البحث. حضور رقمي يبني الثقة ويحوّل الزوار إلى عملاء.',from:'ابتداءً من','s1-price':'4,000','s1-currency':'AED','s1-delay':'التسليم خلال 15 يوماً','s1-f1':'تصميم مخصص','s1-f2':'متجاوب بالكامل','s1-f3':'تحسين SEO','s1-f4':'توجيه للاستضافة والنطاق','s2-title':'تطبيق جوال وويب','s2-desc':'تطبيقات عالية الأداء وقابلة للتطوير ومبنية حسب الطلب.','s2-price':'20,000','s2-currency':'AED','s2-delay':'التسليم خلال 1 إلى 3 أشهر','s2-f1':'بنية قابلة للتوسع','s2-f2':'iOS, Android, PWA','s2-f3':'تكاملات API','s2-f4':'دعم ما بعد الإطلاق','why-label':'— لماذا تختارني','w1-title':'تسليم سريع','w1-text':'موقع في 15 يوماً، تطبيق في 1 إلى 3 أشهر. مواعيد محترمة دون تنازل عن الجودة.','w2-title':'مخصص تماماً','w2-text':'كل مشروع فريد. لا قوالب جاهزة — تصميم وكود مصمم خصيصاً لك.','w3-title':'متابعة شخصية','w3-text':'جهة اتصال واحدة من البداية حتى التسليم. تواصل مباشر، رد خلال 24 ساعة.','portfolio-label':'— أعمالي','p-website':'موقع إلكتروني','p-view':'عرض المشروع →','p1-name':'مطعم فاخر','p1-desc':'موقع أنيق لمطعم راقي','p2-name':'مكتب محاماة','p2-desc':'موقع احترافي لمكتب قانوني','p3-name':'شركة استشارات','p3-desc':'حضور رقمي للمستشارين والخبراء','p4-name':'متجر أزياء','p4-desc':'متجر إلكتروني للأزياء','p5-name':'مركز لياقة','p5-desc':'موقع ديناميكي لصالة رياضية','p6-name':'فندق فاخر','p6-desc':'موقع فندقي مع حجز إلكتروني','p7-name':'عيادة طبية','p7-desc':'موقع صحي احترافي وموثوق','p8-name':'وكالة عقارية','p8-desc':'واجهة عقارية مع قوائم العقارات','p9-name':'استوديو تصوير','p9-desc':'بورتفوليو مصور بتصميم بسيط','portfolio-note':'هذه الأمثلة توضح أنواع المشاريع التي يمكنني تطويرها. كل مشروع يُطوَّر حسب احتياجاتك.','testi-label':'— آراء العملاء','t1-quote':'تم التسليم في الوقت المحدد تماماً، تصميم نظيف واحترافي. أنصح به بكل ثقة.','t1-name':'محمد ع.','t1-role':'رائد أعمال · دبي','t2-quote':'تواصل ممتاز طوال المشروع. التطبيق طابق تصوري تماماً.','t2-name':'سارة خ.','t2-role':'مؤسسة متجر إلكتروني · أبوظبي','t3-quote':'جودة استثنائية مقابل السعر. لم أتوقع هذا المستوى من الاحترافية.','t3-name':'يوسف م.','t3-role':'مدرب لياقة · الشارقة','contact-title':'هل أنت مستعد<br>لإطلاق <em>مشروعك</em>؟','contact-sub':'عرض سعر مجاني خلال 24 ساعة.','contact-btn':'تواصل عبر واتساب','footer-tag':'صانع الويب، شغف بالتفاصيل'},
+  nl:{dir:'ltr',eyebrow:'Web & Mobiel Ontwikkelaar',title:'Geef leven aan<br>uw digitale<br><em>visie</em>.',sub:'Professionele websites en op maat gemaakte mobiele applicaties.',cta:'Project starten',scroll:'Ontdekken','services-label':'— Diensten','s1-title':'Website','s1-desc':'Modern, responsief design met SEO-optimalisatie. Een digitale aanwezigheid die vertrouwen wekt.',from:'Vanaf','s1-price':'1.000','s1-currency':'€','s1-delay':'Geleverd binnen 15 dagen','s1-f1':'Op maat design','s1-f2':'Volledig responsief','s1-f3':'SEO-optimalisatie','s1-f4':'Advies hosting & domein','s2-title':'Mobiele & Web App','s2-desc':'Krachtige, schaalbare en intuïtieve applicaties op maat. iOS, Android of Progressive Web App.','s2-price':'5.000','s2-currency':'€','s2-delay':'Geleverd binnen 1 tot 3 maanden','s2-f1':'Schaalbare architectuur','s2-f2':'iOS, Android, PWA','s2-f3':'API & integraties','s2-f4':'Ondersteuning na lancering','why-label':'— Waarom ik','w1-title':'Snelle levering','w1-text':'Een website in 15 dagen, een app in 1 tot 3 maanden.','w2-title':'Op maat','w2-text':'Elk project is uniek. Geen generieke templates.','w3-title':'Persoonlijke opvolging','w3-text':'Één aanspreekpunt van briefing tot oplevering. Antwoord binnen 24u.','portfolio-label':'— Mijn Werk','p-website':'Website','p-view':'Project bekijken →','p1-name':'Gastronomisch Restaurant','p1-desc':'Elegante site voor toprestaurant','p2-name':'Advocatenkantoor','p2-desc':'Professionele site voor juridisch kantoor','p3-name':'Adviesbureau','p3-desc':'Digitale aanwezigheid voor consultants','p4-name':'Modeboetiek','p4-desc':'E-commerce voor mode & lifestyle','p5-name':'Fitnesscentrum','p5-desc':'Dynamische site voor sportschool','p6-name':'Luxehotel','p6-desc':'Hotelsite met online reservering','p7-name':'Medische kliniek','p7-desc':'Professionele gezondheidssite','p8-name':'Vastgoedkantoor','p8-desc':'Vastgoedsite met listings','p9-name':'Fotostudio','p9-desc':'Minimalistisch fotografen portfolio','portfolio-note':'Deze voorbeelden tonen het type projecten dat ik kan bouwen. Elk project wordt op maat ontwikkeld.','testi-label':'— Wat klanten zeggen','t1-quote':'Opgeleverd in 13 dagen, strak en professioneel. Absolute aanrader.','t1-name':'Liesbeth V.','t1-role':'Zelfstandige coach · Brussel','t2-quote':'Uitstekende communicatie. De app komt exact overeen met mijn verwachtingen.','t2-name':'Thomas D.','t2-role':'Startup oprichter · Antwerpen','t3-quote':'Ongelooflijke prijs-kwaliteitverhouding.','t3-name':'An M.','t3-role':'Creatief ontwerpster · Gent','contact-title':'Klaar om uw<br><em>project</em> te lanceren?','contact-sub':'Gratis offerte binnen 24u.','contact-btn':'Bericht op WhatsApp','footer-tag':'Vakman van het web, passie voor detail'},
+  es:{dir:'ltr',eyebrow:'Desarrollador Web & Móvil',title:'Da vida a tu<br><em>visión</em><br>digital.',sub:'Sitios web profesionales y aplicaciones móviles a medida.',cta:'Iniciar un proyecto',scroll:'Descubrir','services-label':'— Servicios','s1-title':'Sitio Web','s1-desc':'Diseño moderno y responsive, optimizado para buscadores.',from:'Desde','s1-price':'1.000','s1-currency':'€','s1-delay':'Entrega en 15 días','s1-f1':'Diseño a medida','s1-f2':'100% responsive','s1-f3':'Optimización SEO','s1-f4':'Asesoría hosting & dominio','s2-title':'App Móvil & Web','s2-desc':'Aplicaciones de alto rendimiento, escalables e intuitivas a medida.','s2-price':'5.000','s2-currency':'€','s2-delay':'Entrega en 1 a 3 meses','s2-f1':'Arquitectura escalable','s2-f2':'iOS, Android, PWA','s2-f3':'API e integraciones','s2-f4':'Soporte post-lanzamiento','why-label':'— Por qué elegirme','w1-title':'Entrega rápida','w1-text':'Un sitio en 15 días, una app en 1 a 3 meses.','w2-title':'A medida','w2-text':'Cada proyecto es único. Sin plantillas genéricas.','w3-title':'Seguimiento personalizado','w3-text':'Un único interlocutor. Respuesta en 24h.','portfolio-label':'— Mi Trabajo','p-website':'Sitio web','p-view':'Ver proyecto →','p1-name':'Restaurante Gourmet','p1-desc':'Sitio elegante para restaurante de alto nivel','p2-name':'Despacho de Abogados','p2-desc':'Web profesional para firma jurídica','p3-name':'Consultoría','p3-desc':'Presencia digital para consultores','p4-name':'Tienda de Moda','p4-desc':'E-commerce para marca de moda','p5-name':'Centro Fitness','p5-desc':'Sitio dinámico para gimnasio','p6-name':'Hotel de Lujo','p6-desc':'Web hotelera con reserva online','p7-name':'Clínica Médica','p7-desc':'Web de salud profesional','p8-name':'Agencia Inmobiliaria','p8-desc':'Portal inmobiliario con listados','p9-name':'Estudio Fotográfico','p9-desc':'Portfolio minimalista de fotógrafo','portfolio-note':'Estos ejemplos ilustran los tipos de proyectos que puedo desarrollar. Cada proyecto es a medida.','testi-label':'— Lo que dicen mis clientes','t1-quote':'Entregado en menos de dos semanas, limpio y profesional. Lo recomiendo sin dudarlo.','t1-name':'Laura G.','t1-role':'Consultora independiente · Madrid','t2-quote':'Comunicación excelente en todo momento. La app es exactamente lo que tenía en mente.','t2-name':'Javier M.','t2-role':'Fundador startup · Barcelona','t3-quote':'Una relación calidad-precio excepcional.','t3-name':'Carmen R.','t3-role':'Artesana · Valencia','contact-title':'¿Listo para lanzar<br>tu <em>proyecto</em>?','contact-sub':'Presupuesto gratuito en 24h.','contact-btn':'Escribir en WhatsApp','footer-tag':'Artesano del web, pasión por el detalle'},
+  de:{dir:'ltr',eyebrow:'Web & Mobile Entwickler',title:'Verwirklichen Sie<br>Ihre digitale<br><em>Vision</em>.',sub:'Professionelle Websites und maßgeschneiderte mobile Apps.',cta:'Projekt starten',scroll:'Entdecken','services-label':'— Leistungen','s1-title':'Website','s1-desc':'Modernes, responsives Design mit SEO-Optimierung.',from:'Ab','s1-price':'1.000','s1-currency':'€','s1-delay':'Lieferung in 15 Tagen','s1-f1':'Maßgeschneidertes Design','s1-f2':'Vollständig responsiv','s1-f3':'SEO-Optimierung','s1-f4':'Hosting & Domain Beratung','s2-title':'Mobile & Web App','s2-desc':'Leistungsstarke, skalierbare und intuitive Apps nach Maß.','s2-price':'5.000','s2-currency':'€','s2-delay':'Lieferung in 1 bis 3 Monaten','s2-f1':'Skalierbare Architektur','s2-f2':'iOS, Android, PWA','s2-f3':'API & Integrationen','s2-f4':'Support nach dem Launch','why-label':'— Warum ich','w1-title':'Schnelle Lieferung','w1-text':'Eine Website in 15 Tagen, eine App in 1 bis 3 Monaten.','w2-title':'Maßgeschneidert','w2-text':'Jedes Projekt ist einzigartig. Keine generischen Templates.','w3-title':'Persönliche Betreuung','w3-text':'Ein Ansprechpartner vom Briefing bis zur Lieferung. Antwort in 24h.','portfolio-label':'— Meine Arbeiten','p-website':'Website','p-view':'Projekt ansehen →','p1-name':'Gourmet-Restaurant','p1-desc':'Elegante Website für gehobenes Restaurant','p2-name':'Anwaltskanzlei','p2-desc':'Professionelle Website für Rechtskanzlei','p3-name':'Beratungsagentur','p3-desc':'Digitale Präsenz für Berater','p4-name':'Modeboutique','p4-desc':'E-Commerce für Mode & Lifestyle','p5-name':'Fitnesscenter','p5-desc':'Dynamische Website für Fitnessstudio','p6-name':'Luxushotel','p6-desc':'Hotelwebsite mit Online-Buchung','p7-name':'Medizinische Klinik','p7-desc':'Professionelle Gesundheitswebsite','p8-name':'Immobilienagentur','p8-desc':'Immobilienportal mit Listings','p9-name':'Fotostudio','p9-desc':'Minimalistisches Fotografen-Portfolio','portfolio-note':'Diese Beispiele zeigen die Projekttypen, die ich umsetzen kann. Jedes Projekt wird individuell entwickelt.','testi-label':'— Was Kunden sagen','t1-quote':'In 14 Tagen geliefert, sauber und professionell. Absolute Empfehlung.','t1-name':'Julia S.','t1-role':'Freiberufliche Beraterin · Berlin','t2-quote':'Hervorragende Kommunikation. Die App entspricht genau meiner Vorstellung.','t2-name':'Markus H.','t2-role':'Startup-Gründer · München','t3-quote':'Unschlagbares Preis-Leistungs-Verhältnis.','t3-name':'Nina K.','t3-role':'Designerin · Hamburg','contact-title':'Bereit, Ihr<br><em>Projekt</em> zu starten?','contact-sub':'Kostenloses Angebot in 24h.','contact-btn':'WhatsApp schreiben','footer-tag':'Handwerker des Webs, Leidenschaft fürs Detail'}
+};
+
+function toggleDropdown(){
+  document.getElementById('langDropdown').classList.toggle('open');
+}
+
+document.addEventListener('click',function(e){
+  if(!e.target.closest('#langDropdown')) document.getElementById('langDropdown').classList.remove('open');
+});
+
+function setLang(lang){
+  const t=translations[lang];
+  if(!t)return;
+  document.querySelectorAll('[data-key]').forEach(el=>{
+    const k=el.getAttribute('data-key');
+    if(t[k]!==undefined)el.innerHTML=t[k];
+  });
+  document.body.style.direction=t.dir;
+  document.documentElement.lang=lang;
+  document.getElementById('currentFlag').textContent=langMeta[lang].flag;
+  document.getElementById('currentLang').textContent=langMeta[lang].label;
+  document.querySelectorAll('.lang-option').forEach(b=>b.classList.remove('active'));
+  document.getElementById('langDropdown').classList.remove('open');
+  const opts=document.querySelectorAll('.lang-option');
+  const langs=['fr','en','ar','nl','es','de'];
+  opts[langs.indexOf(lang)]?.classList.add('active');
+}
+
+setLang('fr');
+</script>
+</body>
+</html>
